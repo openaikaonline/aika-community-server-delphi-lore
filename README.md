@@ -1,34 +1,36 @@
-# Aika Lore Community — servidor
+# Aika Lore Community - server
 
-Servidor de Aika em **Delphi 12 (Object Pascal)**: VCL, FireDAC (MySQL 8),
-Winsock2 e Indy. Cliente compatível: **Aika Global** com o `Client\SL.bin`.
+Aika server written in **Delphi 12 (Object Pascal)**: VCL, FireDAC (MySQL 8),
+Winsock2 and Indy. Compatible client: **Aika Global** with `Client/SL.bin`.
 
-| Pasta | Conteúdo |
-|---|---|
-| `Server\Src` | Código-fonte (`AikaServer.dproj` abre no RAD Studio 12) |
-| `Server\Bin` | Executáveis e dados que o servidor carrega (`Data\`) |
-| `Server\Database` | Schema do banco `aika_db4` e importação de contas |
-| `Server\Tools\AikaProxy` | Proxy (.NET 10) que evita perda de pacotes no binário atual |
-| `Client` | `SL.bin` para o cliente Aika Global |
-| `Scripts` | Instalador auxiliar (Python) |
-| `GoServer` | **Porte do servidor para Go** (em andamento) — ver abaixo |
+| Path | Contents |
+| --- | --- |
+| `Server/Src` | Source code (`AikaServer.dproj` opens in RAD Studio 12) |
+| `Server/Database` | `aika_db4` schema and AikaEmu account import |
+| `Server/Tools/AikaProxy` | .NET proxy that avoids packet loss with the current binary |
+| `Client` | `SL.bin` for the Aika Global client |
+| `Scripts` | Helper installer (Python) |
+| `GoServer` | **Go port of the server** (in progress) - see below |
+| `Data` | Server data loaded at runtime |
+| `AikaServer.ini.example`, `config.ini.example` | Configuration templates |
 
-O que foi corrigido e por quê: [`Server/ALTERACOES.md`](Server/ALTERACOES.md).
+What was fixed and why: [`Server/ALTERACOES.md`](Server/ALTERACOES.md).
+The original Portuguese text is preserved as
+[`README.pt-BR.md`](README.pt-BR.md).
 
-## Porte para Go (`GoServer/`)
+## Go port (`GoServer/`)
 
-O servidor está sendo reescrito em Go, no mesmo repositório, mantendo
-compatibilidade binária com o cliente Aika Global: mesma cifra, mesmo
-enquadramento de pacote e mesmo layout de registro (há teste comparando
-`binary.Size` com o `sizeof()` de cada record do Delphi).
+The server is being rewritten in Go, in the same repository, keeping binary
+compatibility with the Aika Global client: same cipher, same packet framing and
+same record layout (a test compares `binary.Size` with the `sizeof()` of each
+Delphi record).
 
-Hoje funcionam login, canal, movimento, visibilidade, combate entre jogadores,
-mobs com IA, skills, grupo, guilda, correio, leilão, dungeon, drop, inventário,
-armazém, baú de guilda, usar item, inventário premium e um console de
-administração. O estado completo, fase por fase, está em
-[`GoServer/PORTE.md`](GoServer/PORTE.md) — que também documenta **cada
-divergência em relação ao Delphi e o motivo**, incluindo os defeitos da origem
-que o porte corrige.
+Working today: login, channel, movement, visibility, player combat, mobs with
+AI, skills, party, guild, mail, auction, dungeon, drops, inventory, warehouse,
+guild chest, item use, premium inventory and an administration console. The
+full state, phase by phase, is in [`GoServer/PORTE.md`](GoServer/PORTE.md) -
+which also documents **every divergence from the Delphi version and the
+reason**, including the defects in the original that the port fixes.
 
 ```bash
 cd GoServer
@@ -36,76 +38,83 @@ go build ./...
 go test ./... -race
 ```
 
-Para subir sem banco, só para ver o servidor de pé:
+To start without a database, just to see the server up:
 
 ```bash
-cp ../Server/Bin/AikaServer.ini.example /tmp/AikaServer.ini
-go run ./cmd/aikaserver -no-db -ini /tmp/AikaServer.ini -data ../Server/Bin/Data
+cp ../AikaServer.ini.example /tmp/AikaServer.ini
+go run ./cmd/aikaserver -no-db -ini /tmp/AikaServer.ini -data ../Data
 ```
 
-Com banco, rode antes o schema das tabelas que o porte acrescenta:
+With a database, first run the schema for the tables the port adds:
 
 ```bash
 mysql -u root -p aika_db4 < GoServer/SCHEMA.sql
 ```
 
-O console de administração (porta 5555) só abre se a variável
-`AIKA_CONSOLE_TOKEN` estiver definida; sem ela o servidor avisa e segue sem o
-console.
+The administration console (port 5555) only opens if the `AIKA_CONSOLE_TOKEN`
+environment variable is set; without it the server warns and continues without
+the console.
 
-## Contribuir
+## Contributing
 
-O repositório é público e aceita contribuição por *fork* e *pull request*:
+The repository is public and accepts contributions by *fork* and *pull
+request*:
 
-1. Clique em **Fork** no GitHub e clone o seu fork.
-2. Crie uma branch para a sua mudança.
-3. No `GoServer`, antes de abrir o PR: `gofmt -l .` (sem saída),
-   `go build ./...`, `go vet ./...` e `go test ./... -race`.
-4. Abra o pull request descrevendo o que muda e por quê. Se a mudança
-   diverge do comportamento do Delphi, diga isso no PR e em
+1. Click **Fork** on GitHub and clone your fork.
+2. Create a branch for your change.
+3. In `GoServer`, before opening the PR: `gofmt -l .` (no output),
+   `go build ./...`, `go vet ./...` and `go test ./... -race`.
+4. Open the pull request describing what changes and why. If the change
+   diverges from the Delphi behaviour, say so in the PR and in
    `GoServer/PORTE.md`.
 
-Comentário em código e mensagem de commit em português, como o resto do
-repositório.
+Code comments and commit messages are in Portuguese, like the rest of the
+repository.
 
-## Configurar numa máquina nova
+## Setting up on a new machine
 
-Senhas, tokens e certificados **não estão no repositório**. Recrie-os a partir
-dos modelos:
+Passwords, tokens and certificates are **not** in the repository. Recreate them
+from the templates:
 
-1. `Server\Bin\AikaServer.ini.example` → `AikaServer.ini` (preencha `Password`/`PasswordGM`
-   do MySQL e, se usar pagamentos, `[ASAAS_TOKEN]`).
-2. `Server\Bin\config.ini.example` → `config.ini`.
-3. `Server\Bin\WebPainel\.env.example` → `.env` (só se usar o painel web).
-4. Certificado do HTTPS admin (porta 9571), na pasta `Server\Bin`:
+1. `AikaServer.ini.example` -> `AikaServer.ini` (fill in the MySQL
+   `Password`/`PasswordGM` and, if you use payments, `[ASAAS_TOKEN]`).
+2. `config.ini.example` -> `config.ini`.
+3. HTTPS admin certificate (port 9571), in the repository root:
    ```
    openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=localhost" -keyout mycert.pem -out mycert.pem
    ```
-5. Banco: `mysql -uroot -p < Server\Database\aika_db4.sql`
-   (e, se quiser as contas do AikaEmu, `import_aikaemu_accounts.sql`).
-   Use `sql_mode = NO_ENGINE_SUBSTITUTION` (veja `ALTERACOES.md`).
-6. Proxy: `dotnet publish Server\Tools\AikaProxy -c Release -o Server\Bin\AikaProxy`.
-7. Inicie com `Server\Bin\Iniciar_Servidor.bat`.
+4. Database: `mysql -uroot -p < Server/Database/aika_db4.sql`
+   (and, if you want the AikaEmu accounts,
+   `Server/Database/import_aikaemu_accounts.sql`).
+   Use `sql_mode = NO_ENGINE_SUBSTITUTION` (see `ALTERACOES.md`).
+5. Proxy: `dotnet publish Server/Tools/AikaProxy -c Release`.
+6. Start with `Iniciar_Servidor.bat`.
 
-## Fora do repositório (grandes ou gerados)
+## Not in the repository (large or generated)
 
-Logs, `Server\Bin\PacotesItemList.bin.txt` (227 MB, acima do limite do GitHub),
-saída de compilação (`Win64`, `DCUs`, `lib`, `*.rsm`) e histórico do Delphi
-(`__history`, `__recovery`). Lista completa em `.gitignore`.
+Logs, `PacotesItemList.bin.txt` (227 MB, above the GitHub limit), build output
+(`Win64`, `DCUs`, `lib`, `*.rsm`) and Delphi history (`__history`,
+`__recovery`). Full list in `.gitignore`.
 
-## Compilar
+## Build
 
-O servidor roda no Windows. Para gerar um `AikaServer.exe` com as correções de
-`Src`, compile `Server\AikaServer.dproj` (Win64, Release) no RAD Studio 12; o
-código pode ser editado em qualquer lugar, mas compilar exige o Delphi.
+The server runs on Windows. To produce an `AikaServer.exe` with the `Src`
+fixes, build `Server/AikaServer.dproj` (Win64, Release) in RAD Studio 12; the
+code can be edited anywhere, but building requires Delphi.
 
-## Licenca e avisos
+## Large files (Git LFS)
 
-- O codigo original deste repositorio (GoServer, Scripts e documentacao) e
-  MIT - ver [LICENSE](LICENSE).
-- Partes de terceiros (servidor Delphi em `Server/Src`, backup em
-  `Server/_backup_original`, dados em `Data/`, cliente em `Client/` e binarios)
-  permanecem com seus autores originais, sem licenca concedida - ver
-  [NOTICE.md](NOTICE.md).
-- Os executaveis `*.exe` sao binarios de terceiros. Leia
-  `CAUTION - USE SANDBOX.txt` antes de executa-los.
+`Data/Dialog.bin`, the large `Data/*.bin` files and
+`Scripts/AikaSetupStation.exe` are stored with Git LFS. Run `git lfs install`
+before cloning.
+
+## License and notices
+
+- The original code in this repository (GoServer, Scripts and documentation) is
+  MIT - see [LICENSE](LICENSE).
+- Third-party parts (the Delphi server in `Server/Src`, the backup in
+  `Server/_backup_original`, data in `Data/`, client in `Client/` and the
+  binaries) remain the property of their original authors, with no license
+  granted - see [NOTICE.md](NOTICE.md).
+- The `*.exe` executables are third-party binaries. Read
+  `CAUTION - USE SANDBOX.txt` before running them.
