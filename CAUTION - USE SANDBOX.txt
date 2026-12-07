@@ -1,0 +1,11 @@
+CAUTION - USE SANDBOX
+
+This repository contains prebuilt Windows executables (*.exe) that were
+published by third parties or built from third-party code. They are provided
+for archival and study purposes only.
+
+- Do not run them on a machine with valuable data or credentials.
+- Use a disposable VM or sandbox, preferably without network access.
+- Scan them with an antivirus; the binaries are unsigned.
+
+No warranty of any kind is provided.

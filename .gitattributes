@@ -1,0 +1,11 @@
+Data/Dialog.bin filter=lfs diff=lfs merge=lfs -text
+Data/ItemList   original  rafa.bin filter=lfs diff=lfs merge=lfs -text
+Data/ItemList.bin filter=lfs diff=lfs merge=lfs -text
+Data/ItemList6 aikabr.bin filter=lfs diff=lfs merge=lfs -text
+Data/ItemList_old.bin filter=lfs diff=lfs merge=lfs -text
+Data/ItemList_prenewvalueitems_clericok.bin filter=lfs diff=lfs merge=lfs -text
+Data/Others/ItemList.bin filter=lfs diff=lfs merge=lfs -text
+Data/Quest.bin filter=lfs diff=lfs merge=lfs -text
+Data/Quest.bin.bak filter=lfs diff=lfs merge=lfs -text
+Data/encr_ItemList.bin filter=lfs diff=lfs merge=lfs -text
+Scripts/AikaSetupStation.exe filter=lfs diff=lfs merge=lfs -text
